@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PhatAgent Task",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol", "task_id", "title", "steps"],
+  "properties": {
+    "protocol": { "const": "phatagent/v1" },
+    "task_id": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["type", "path"],
+            "properties": {
+              "type": { "const": "file.list" },
+              "path": { "type": "string" },
+              "recursive": { "type": "boolean" }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": ["type", "path"],
+            "properties": {
+              "type": { "const": "file.read" },
+              "path": { "type": "string" }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": ["type", "path", "content"],
+            "properties": {
+              "type": { "const": "file.write" },
+              "path": { "type": "string" },
+              "content": { "type": "string" }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": ["type", "executable", "arguments"],
+            "properties": {
+              "type": { "const": "process.run" },
+              "executable": { "type": "string" },
+              "arguments": { "type": "array", "items": { "type": "string" } },
+              "cwd": { "type": "string" }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": ["type", "url"],
+            "properties": {
+              "type": { "const": "browser.open" },
+              "url": { "type": "string", "format": "uri" }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": ["type", "x", "y"],
+            "properties": {
+              "type": { "const": "computer.click" },
+              "x": { "type": "integer", "minimum": 0, "maximum": 32767 },
+              "y": { "type": "integer", "minimum": 0, "maximum": 32767 },
+              "button": { "enum": ["left", "right", "middle"] }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": ["type", "text"],
+            "properties": {
+              "type": { "const": "computer.type" },
+              "text": { "type": "string" }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": ["type", "keys"],
+            "properties": {
+              "type": { "const": "computer.key" },
+              "keys": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  }
+}
