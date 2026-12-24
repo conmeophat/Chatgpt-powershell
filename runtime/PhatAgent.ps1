@@ -71,6 +71,7 @@ function Invoke-TaskStep {
         'file.write' {
             $relative = [string]$Step.path
             $path = Resolve-WorkspacePath $relative
+            if (Test-Path -LiteralPath $path -PathType Container) { throw 'file.write cannot replace a directory.' }
             $content = [string]$Step.content
             $bytes = [Text.Encoding]::UTF8.GetByteCount($content)
             if ($bytes -gt $script:MaxWriteBytes) { throw "Content exceeds MaxFileWriteBytes ($script:MaxWriteBytes)." }
@@ -209,8 +210,17 @@ try {
             if ($null -eq $task.steps -or @($task.steps).Count -lt 1 -or @($task.steps).Count -gt $script:MaxSteps) {throw "Task must contain 1..$script:MaxSteps steps."}
             $results=[Collections.Generic.List[object]]::new(); $failed=$false
             for ($index=0; $index -lt @($task.steps).Count; $index++) {
-                try {$result=Invoke-TaskStep -Step $task.steps[$index]; $results.Add([ordered]@{index=$index;type=[string]$task.steps[$index].type;success=$true;result=$result})}
-                catch {$failed=$true; $results.Add([ordered]@{index=$index;type=[string]$task.steps[$index].type;success=$false;error=$_.Exception.Message}); break}
+                try {
+                    $result=Invoke-TaskStep -Step $task.steps[$index]
+                    $stepSuccess = -not ([string]$task.steps[$index].type -eq 'process.run' -and [int]$result.exit_code -ne 0)
+                    if (-not $stepSuccess) { $failed=$true }
+                    $results.Add([ordered]@{index=$index;type=[string]$task.steps[$index].type;success=$stepSuccess;result=$result})
+                    if (-not $stepSuccess) { break }
+                } catch {
+                    $failed=$true
+                    $results.Add([ordered]@{index=$index;type=[string]$task.steps[$index].type;success=$false;error=$_.Exception.Message})
+                    break
+                }
             }
             $response=[ordered]@{protocol='phatagent/v1';task_id=[string]$task.task_id;title=[string]$task.title;success=(-not $failed);completed_steps=$results.Count;results=@($results);executed_at=(Get-Date).ToString('o')}
             Write-TcpResponse -Client $client -Status 200 -Body $response -Origin $origin
