@@ -8,19 +8,20 @@ PhatAgent là cầu nối local-first giữa cuộc trò chuyện ChatGPT trên 
 
 ## Thành phần
 
-- `runtime/PhatAgent.ps1`: HTTP listener chỉ bind loopback, token chia sẻ, kiểm tra nhiệm vụ, thao tác file/process/trình duyệt/chuột/phím.
-- `extension/`: tiện ích Chromium Manifest V3, nhận diện code fence `phatagent` trong câu trả lời ChatGPT, cung cấp nút thực thi và gửi kết quả trở lại cuộc trò chuyện.
+- `runtime/PhatAgent.ps1`: HTTP listener loopback, token chia sẻ, kiểm tra nhiệm vụ, thao tác file/process/trình duyệt/chuột/phím.
+- `extension/`: tiện ích Chromium Manifest V3, nhận diện payload `phatagent/v1` trong câu trả lời ChatGPT, cung cấp nút thực thi và gửi kết quả trở lại cuộc trò chuyện.
 - `scripts/Install.ps1`: tạo cấu hình local và token ngẫu nhiên.
 - `scripts/Start.ps1`: khởi chạy runtime.
-- `CHATGPT-INSTRUCTIONS.md`: hướng dẫn để ChatGPT xuất đúng giao thức.
-- `docs/SECURITY.md`: mô hình đe dọa và các giới hạn an toàn.
+- `scripts/Doctor.ps1`: kiểm tra cài đặt và kết nối.
+- `CHATGPT-INSTRUCTIONS.md`: quy chuẩn để ChatGPT xuất đúng giao thức.
+- `docs/SECURITY.md`: mô hình đe dọa và giới hạn an toàn.
 
 ## Yêu cầu
 
 - Windows 10/11.
 - PowerShell 7.2 trở lên.
 - Microsoft Edge hoặc Google Chrome.
-- Git / Python / Node / uv chỉ cần thiết nếu dự án bạn muốn làm việc yêu cầu.
+- Git, Python, Node, uv hoặc SDK khác chỉ cần thiết nếu dự án bạn muốn làm việc yêu cầu.
 
 ## Cài đặt
 
@@ -40,10 +41,11 @@ Khởi chạy runtime:
 pwsh -STA -NoProfile -ExecutionPolicy Bypass -File .\scripts\Start.ps1
 ```
 
-Health check (mở PowerShell thứ hai):
+Health check:
 
 ```powershell
 Invoke-RestMethod http://127.0.0.1:8765/health
+pwsh -NoProfile -File .\scripts\Doctor.ps1
 ```
 
 ## Cài tiện ích trình duyệt
@@ -52,10 +54,10 @@ Invoke-RestMethod http://127.0.0.1:8765/health
 2. Bật **Developer mode**.
 3. Chọn **Load unpacked** và chọn thư mục `extension` trong bản clone.
 4. Mở trang Options của tiện ích.
-5. Nhập API URL `http://127.0.0.1:8765` và token từ `runtime/config.json`.
+5. Nhập Runtime URL `http://127.0.0.1:8765` và token từ `runtime/config.json`.
 6. Tải lại tab ChatGPT.
 
-Khi ChatGPT trả về code block có nhãn `phatagent` và JSON đúng schema, tiện ích sẽ gắn nút **Chạy bằng PowerShell**. Đọc danh sách thao tác trước khi bấm. Sau khi chạy xong, chọn **Gửi kết quả về ChatGPT** để tiếp tục vòng lặp.
+Khi ChatGPT trả về code block có nhãn `phatagent` và JSON đúng schema, tiện ích sẽ gắn nút **Chạy bằng PowerShell**. Đọc danh sách thao tác và xác nhận trước khi chạy. Sau khi chạy xong, chọn **Gửi kết quả về ChatGPT** để tiếp tục vòng lặp.
 
 ## Ví dụ nhiệm vụ
 
@@ -71,25 +73,25 @@ Khi ChatGPT trả về code block có nhãn `phatagent` và JSON đúng schema, 
 }
 ```
 
-Đường dẫn file và thư mục phải tương đối với workspace. Runtime tự chuẩn hóa đường dẫn và từ chối path traversal ra ngoài workspace.
+Đường dẫn file và thư mục phải tương đối với workspace. Runtime từ chối path traversal và symbolic links trong đường dẫn.
 
-## Các action được hỗ trợ
+## Action hiện có
 
 - `file.list`: liệt kê file/thư mục.
 - `file.read`: đọc file văn bản.
 - `file.write`: tạo hoặc cập nhật file; nếu ghi đè sẽ backup trước.
-- `process.run`: chạy executable nằm trong allowlist cấu hình (git, python, py, uv, node, npm, dotnet, cargo, go mặc định). Không chạy shell command string.
+- `process.run`: chạy executable trong allowlist cấu hình (git, python, py, uv, node, dotnet, cargo, rustc, go, pytest, ruff). Đối số truyền dưới dạng mảng, không qua shell command string.
 - `browser.open`: mở URL HTTP/HTTPS trong trình duyệt mặc định.
-- `computer.click`: click chuột theo tọa độ màn hình.
+- `computer.click`: click chuột trái/phải/giữa theo tọa độ.
 - `computer.type`: nhập văn bản.
-- `computer.key`: gửi phím/tổ hợp phím SendKeys.
+- `computer.key`: gửi phím hoặc tổ hợp phím theo cú pháp Windows SendKeys.
 
 ## Giới hạn quan trọng
 
-- Phần mềm không đặt hạn mức số tác vụ, nhưng vẫn phụ thuộc hạn mức ChatGPT Free, tốc độ máy, thời gian chạy và dịch vụ bên ngoài.
+- Phần mềm không đặt quota tác vụ, nhưng vẫn phụ thuộc hạn mức ChatGPT Free, tài nguyên PC, timeout và dịch vụ bên ngoài.
 - Runtime chỉ bind `127.0.0.1`, dùng token và chỉ truy cập workspace đã cấu hình.
 - Tiện ích không bỏ qua hạn mức ChatGPT, không giả lập tài khoản trả phí và không gọi OpenAI API.
-- Đây là MVP; chưa hỗ trợ tự động vượt CAPTCHA, đăng nhập thay người dùng, UAC/admin prompts hoặc thao tác nền khi máy tắt.
+- Đây là MVP; chưa hỗ trợ tự động vượt CAPTCHA, đăng nhập thay người dùng, UAC/admin prompts hoặc thao tác nền khi PC tắt.
 - Nên dùng workspace riêng và commit Git thường xuyên. Không cấp quyền workspace chứa mật khẩu, khóa SSH hay dữ liệu nhạy cảm.
 
 ## License

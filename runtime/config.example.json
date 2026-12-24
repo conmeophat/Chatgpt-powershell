@@ -1,0 +1,11 @@
+{
+  "BindAddress": "127.0.0.1",
+  "Port": 8765,
+  "Token": "REPLACE_WITH_RANDOM_TOKEN_FROM_INSTALLER",
+  "Workspace": "C:\\Users\\YourName\\Projects",
+  "AllowedCommands": ["git", "python", "py", "uv", "node", "dotnet", "cargo", "rustc", "go", "pytest", "ruff"],
+  "MaxSteps": 20,
+  "CommandTimeoutSeconds": 120,
+  "MaxFileReadBytes": 500000,
+  "MaxFileWriteBytes": 1000000
+}

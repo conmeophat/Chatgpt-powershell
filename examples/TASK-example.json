@@ -1,0 +1,9 @@
+{
+  "protocol": "phatagent/v1",
+  "task_id": "inspect-workspace",
+  "title": "Inspect the current project workspace",
+  "steps": [
+    { "type": "file.list", "path": ".", "recursive": false },
+    { "type": "process.run", "executable": "git", "arguments": ["status", "--short"], "cwd": "." }
+  ]
+}

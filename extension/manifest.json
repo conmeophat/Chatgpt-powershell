@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "PhatAgent Bridge",
+  "version": "0.2.0",
+  "description": "Connect ChatGPT conversations to a user-approved local PowerShell runtime.",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://chatgpt.com/*",
+    "https://chat.openai.com/*",
+    "http://127.0.0.1:8765/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://chatgpt.com/*", "https://chat.openai.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "options_page": "options.html",
+  "action": { "default_title": "PhatAgent Bridge" }
+}

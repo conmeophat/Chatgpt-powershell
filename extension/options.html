@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhatAgent Bridge – Cài đặt</title>
+  <style>
+    body{font:15px system-ui,sans-serif;max-width:680px;margin:40px auto;padding:0 20px;color:#172033}
+    h1{font-size:26px}label{display:block;font-weight:650;margin:18px 0 6px}
+    input{box-sizing:border-box;width:100%;padding:11px;border:1px solid #94a3b8;border-radius:8px;font:14px ui-monospace,monospace}
+    button{margin-top:18px;padding:10px 16px;border:0;border-radius:8px;background:#155eef;color:#fff;font-weight:650;cursor:pointer}
+    #status{margin-top:16px;white-space:pre-wrap}.hint{color:#64748b;font-size:13px;line-height:1.5}
+  </style>
+</head>
+<body>
+  <h1>PhatAgent Bridge</h1>
+  <p>Kết nối ChatGPT trên trình duyệt với PowerShell Runtime đang chạy trên máy tính này.</p>
+  <label for="apiBase">Runtime URL</label>
+  <input id="apiBase" value="http://127.0.0.1:8765" autocomplete="off">
+  <label for="token">Bridge token</label>
+  <input id="token" type="password" placeholder="Dán token từ runtime/config.json" autocomplete="off">
+  <p class="hint">Token chỉ được lưu trong chrome.storage.local của trình duyệt này. Không gửi token cho ChatGPT và không chia sẻ file config.json.</p>
+  <button id="save">Lưu cài đặt</button>
+  <button id="test">Kiểm tra kết nối</button>
+  <div id="status" role="status"></div>
+  <script src="options.js"></script>
+</body>
+</html>
