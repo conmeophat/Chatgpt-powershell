@@ -1,0 +1,43 @@
+name: Validate PhatAgent
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate PowerShell syntax and JSON
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $files = Get-ChildItem -Path . -Recurse -Filter '*.ps1'
+          foreach ($file in $files) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) {
+              $errors | ForEach-Object { Write-Error "$($file.FullName): $($_.Message) at line $($_.Extent.StartLineNumber)" }
+            }
+            Write-Host "[OK] $($file.FullName)"
+          }
+          Get-Content -Raw runtime/config.example.json | ConvertFrom-Json | Out-Null
+          Get-Content -Raw extension/manifest.json | ConvertFrom-Json | Out-Null
+          Get-Content -Raw examples/TASK-example.json | ConvertFrom-Json | Out-Null
+          Write-Host 'JSON validation passed.'
+
+      - name: Validate extension JavaScript
+        shell: pwsh
+        run: |
+          node --check extension/background.js
+          node --check extension/content.js
+          node --check extension/options.js
